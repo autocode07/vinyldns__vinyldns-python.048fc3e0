@@ -511,7 +511,6 @@ class VinylDNSClient(object):
         :return: the content of the response
         """
         url = urljoin(self.index_url, u'/zones/{0}/recordsets/{1}'.format(zone_id, rs_id))
-
         response, data = self.__make_request(url, u'DELETE', self.headers, **kwargs)
         return RecordSetChange.from_dict(data)
 
