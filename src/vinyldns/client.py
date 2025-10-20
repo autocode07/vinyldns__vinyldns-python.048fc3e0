@@ -553,15 +553,17 @@ class VinylDNSClient(object):
         :return: the content of the response
         """
         args = []
-        if start_from:
+        if start_from is not None:
             args.append(u'startFrom={0}'.format(start_from))
         if max_items is not None:
             args.append(u'maxItems={0}'.format(max_items))
-        if record_name_filter:
+        if record_name_filter is not None:
             args.append(u'recordNameFilter={0}'.format(record_name_filter))
-
-        url = urljoin(self.index_url, u'/zones/{0}/recordsets'.format(zone_id)) + u'?' + u'&'.join(args)
-
+    
+        url = urljoin(self.index_url, u'/zones/{0}/recordsets'.format(zone_id))
+        if args:
+            url = url + u'?' + u'&'.join(args)
+    
         response, data = self.__make_request(url, u'GET', self.headers, **kwargs)
         return ListRecordSetsResponse.from_dict(data)
 
