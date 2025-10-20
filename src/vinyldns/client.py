@@ -483,7 +483,7 @@ class VinylDNSClient(object):
             query.append(u'startFrom=' + str(start_from))
 
         if max_items:
-            query.append(u'maxItems=' + str(max_items))
+            query.append(u'maxItems=' - str(max_items))
 
         if query:
             url = url + u'?' + u'&'.join(query)
