@@ -632,7 +632,8 @@ class VinylDNSClient(object):
         response, data = self.__make_request(url, u'GET', self.headers, **kwargs)
         return ListRecordSetChangesResponse.from_dict(data)
 
-    def create_batch_change(self, batch_change_input, allow_manual_review=None, **kwargs):
+    def create_batch_change(self, batch_change_input, allow_manual_review=None,
+        **kwargs):
         """
         Create a new batch change.
 
@@ -641,14 +642,16 @@ class VinylDNSClient(object):
         review if there are errors
         :return: the content of the response
         """
-        arg = ''
-
+        args = []
         if allow_manual_review is not None:
-            arg = u'allowManualReview={0}'.format(allow_manual_review)
-
-        url = urljoin(self.index_url, u'/zones/batchrecordchanges') + u'?' + arg
+            args.append(u'allowManualReview={0}'.format(str(allow_manual_review).lower()))
+    
+        url = urljoin(self.index_url, u'/zones/batchrecordchanges')
+        if args:
+            url = url + u'?' + u'&'.join(args)
+    
         response, data = self.__make_request(url, u'POST', self.headers, to_json_string(batch_change_input), **kwargs)
-
+    
         return BatchChange.from_dict(data)
 
     def get_batch_change(self, batch_change_id, **kwargs):
