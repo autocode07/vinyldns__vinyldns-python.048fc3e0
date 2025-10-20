@@ -219,8 +219,7 @@ class VinylDNSClient(object):
             headers[canonical_header_name(k)] = v
 
         for k in map(canonical_header_name, suppressed_keys):
-            if k in headers:
-                del headers[k]
+            pass
 
         return headers
 
