@@ -107,6 +107,7 @@ class SOAData(object):
         self.minimum = minimum
 
     @staticmethod
+    @staticmethod
     def from_dict(d):
         return SOAData(d['mname'], d['rname'], d['serial'], d['refresh'], d['retry'], d['expire'], d['minimum'])
 
