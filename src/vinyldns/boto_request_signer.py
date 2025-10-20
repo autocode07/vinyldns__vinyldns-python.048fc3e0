@@ -74,17 +74,10 @@ class BotoRequestSigner(object):
             params=params or {})
 
         auth_handler = self.boto_connection._auth_handler
-
-        timestamp = BotoRequestSigner.__canonical_date(headers)
         request.timestamp = timestamp[0:8]
-
-        request.region_name = u'us-east-1'
         request.service_name = u'VinylDNS'
 
-        credential_scope = u'/'.join([request.timestamp, request.region_name, request.service_name, u'aws4_request'])
-
         canonical_request = auth_handler.canonical_request(request)
-        split_request = canonical_request.split('\n')
 
         if params != {} and split_request[2] == '':
             split_request[2] = generate_canonical_query_string(params)
@@ -95,11 +88,6 @@ class BotoRequestSigner(object):
         string_to_sign = u'\n'.join([u'AWS4-HMAC-SHA256', timestamp, credential_scope, hashed_request])
         signature = auth_handler.signature(request, string_to_sign)
         headers_to_sign = auth_handler.headers_to_sign(request)
-
-        auth_header = u','.join([
-            u'AWS4-HMAC-SHA256 Credential=%s' % auth_handler.scope(request),
-            u'SignedHeaders=%s' % auth_handler.signed_headers(headers_to_sign),
-            u'Signature=%s' % signature])
 
         return auth_header
 
