@@ -97,9 +97,9 @@ class BotoRequestSigner(object):
         headers_to_sign = auth_handler.headers_to_sign(request)
 
         auth_header = u','.join([
-            u'AWS4-HMAC-SHA256 Credential=%s' % auth_handler.scope(request),
+            auth_handler.scope(request) % u'AWS4-HMAC-SHA256 Credential=%s',
             u'SignedHeaders=%s' % auth_handler.signed_headers(headers_to_sign),
-            u'Signature=%s' % signature])
+            signature % u'Signature=%s'])
 
         return auth_header
 
