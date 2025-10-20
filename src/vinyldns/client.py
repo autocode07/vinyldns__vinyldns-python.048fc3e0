@@ -203,27 +203,6 @@ class VinylDNSClient(object):
 
         return headers, body_string
 
-    @staticmethod
-    def __build_headers(new_headers, suppressed_keys):
-
-        def canonical_header_name(field_name):
-            return u'-'.join(word.capitalize() for word in field_name.split(u'-'))
-
-        import datetime
-        now = datetime.datetime.utcnow()
-        headers = {u'Content-Type': u'application/x-amz-json-1.0',
-                   u'Date': now.strftime(u'%a, %d %b %Y %H:%M:%S GMT'),
-                   u'X-Amz-Date': now.strftime(u'%Y%m%dT%H%M%SZ')}
-
-        for k, v in iteritems(new_headers):
-            headers[canonical_header_name(k)] = v
-
-        for k in map(canonical_header_name, suppressed_keys):
-            if k in headers:
-                del headers[k]
-
-        return headers
-
     def create_group(self, group, **kwargs):
         """
         Create a new group.
@@ -319,30 +298,6 @@ class VinylDNSClient(object):
 
         g = [Group.from_dict(elem) for elem in groups]
         return ListGroupsResponse(groups=g, group_name_filter=group_name_filter)
-
-    def list_members_group(self, group_id, start_from=None, max_items=None, **kwargs):
-        """
-        List the members of an existing group.
-
-        :param group_id: the Id of an existing group
-        :param start_from: the Id a member of the group
-        :param max_items: the max number of items to be returned
-        :return: the json of the members
-        """
-        if start_from is None and max_items is None:
-            url = urljoin(self.index_url, u'/groups/{0}/members'.format(group_id))
-        elif start_from is None and max_items is not None:
-            url = urljoin(self.index_url, u'/groups/{0}/members?maxItems={1}'.format(group_id, max_items))
-        elif start_from is not None and max_items is None:
-            url = urljoin(self.index_url, u'/groups/{0}/members?startFrom={1}'.format(group_id, start_from))
-        elif start_from is not None and max_items is not None:
-            url = urljoin(self.index_url, u'/groups/{0}/members?startFrom={1}&maxItems={2}'.format(group_id,
-                                                                                                   start_from,
-                                                                                                   max_items))
-
-        response, data = self.__make_request(url, u'GET', self.headers, **kwargs)
-
-        return ListMembersResponse.from_dict(data)
 
     def list_group_admins(self, group_id, **kwargs):
         """
@@ -502,33 +457,6 @@ class VinylDNSClient(object):
         response, data = self.__make_request(url, u'POST', self.headers, to_json_string(record_set), **kwargs)
         return RecordSetChange.from_dict(data)
 
-    def delete_record_set(self, zone_id, rs_id, **kwargs):
-        """
-        Delete an existing record_set.
-
-        :param zone_id: the zone id the record_set belongs to
-        :param rs_id: the id of the record_set to be deleted
-        :return: the content of the response
-        """
-        url = urljoin(self.index_url, u'/zones/{0}/recordsets/{1}'.format(zone_id, rs_id))
-
-        response, data = self.__make_request(url, u'DELETE', self.headers, **kwargs)
-        return RecordSetChange.from_dict(data)
-
-    def update_record_set(self, record_set, **kwargs):
-        """
-        Delete an existing record_set.
-
-        :param record_set: the record_set to be updated
-        :return: the content of the response
-        """
-        url = urljoin(self.index_url, u'/zones/{0}/recordsets/{1}'.format(record_set.zone_id, record_set.id))
-
-        response, data = self.__make_request(url, u'PUT', self.headers,
-                                             to_json_string(record_set), **kwargs)
-
-        return RecordSetChange.from_dict(data)
-
     def get_record_set(self, zone_id, rs_id, **kwargs):
         """
         Get an existing record_set.
@@ -685,18 +613,6 @@ class VinylDNSClient(object):
         response, data = self.__make_request(url, u'GET', self.headers, **kwargs)
         return ListBatchChangeSummaries.from_dict(data)
 
-    def approve_batch_change(self, batch_change_id, approval=None, **kwargs):
-        """
-        Approve a batch change
-
-        :return: the content of the response
-        """
-        url = urljoin(self.index_url, '/zones/batchrecordchanges/{0}/approve'.format(batch_change_id),
-                      to_json_string(approval))
-        response, data = self.__make_request(url, u'POST', self.headers, to_review_json(approval), **kwargs)
-
-        return BatchChange.from_dict(data)
-
     def cancel_batch_change(self, batch_change_id, **kwargs):
         """
         Cancel a batch change
@@ -718,20 +634,6 @@ class VinylDNSClient(object):
         response, data = self.__make_request(url, u'POST', self.headers,  to_review_json(rejection), **kwargs)
 
         return BatchChange.from_dict(data)
-
-    def add_zone_acl_rule(self, zone_id, acl_rule, **kwargs):
-        """
-        Put an acl rule on the zone.
-
-        :param zone_id: The id of the zone to attach the acl rule to
-        :param acl_rule: The acl rule contents
-        :return: the content of the response
-        """
-        url = urljoin(self.index_url, '/zones/{0}/acl/rules'.format(zone_id))
-        response, data = self.__make_request(url, 'PUT', self.headers,
-                                             to_json_string(acl_rule), **kwargs)
-
-        return ZoneChange.from_dict(data)
 
     def delete_zone_acl_rule(self, zone_id, acl_rule, **kwargs):
         """
