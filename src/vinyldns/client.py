@@ -86,7 +86,7 @@ class UnprocessableError(ClientError):
     pass
 
 
-class VinylDNSClient(object):
+class VinylDNSClient():
     """TODO: Add class docstring."""
 
     def __init__(self, url, access_key, secret_key):
